@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHIVAM KING WINGO PANEL</title>
+<style>
+:root{--bg:#090909;--panel:#171717;--gold:#f5c451;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#33240b,#090909 48%);color:#fff;font:15px system-ui,Arial}
+.wrap{max-width:900px;margin:auto;padding:18px}.hero{border:1px solid #8f6b21;border-radius:20px;padding:22px;text-align:center;background:linear-gradient(135deg,#211806,#111);box-shadow:0 12px 35px #0008}
+.crown{font-size:46px}.hero h1{margin:6px 0;color:var(--gold);font-size:clamp(23px,5vw,36px);letter-spacing:1px}.hero p{margin:5px;color:#ddd}
+.card{background:#171717;border:1px solid #3b321f;border-radius:15px;padding:16px;margin-top:15px}
+h2{color:var(--gold);font-size:19px;margin:0 0 12px}
+input,select,button{width:100%;padding:12px;border-radius:10px;border:1px solid #544522;background:#0d0d0d;color:white;margin:5px 0;font-size:15px}
+button{background:linear-gradient(90deg,#a87918,#f4cd68);color:#171006;font-weight:800;border:0;cursor:pointer}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#101010;padding:12px;border-radius:12px;text-align:center;border:1px solid #333}.stat b{display:block;color:var(--gold);font-size:22px}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #333;text-align:left;font-size:13px}
+.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#292015;color:var(--gold)}
+.notice{color:#ffd98a;background:#2a200d;padding:10px;border-radius:10px;font-size:13px}
+@media(max-width:520px){.row{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body><main class="wrap">
+<section class="hero"><div class="crown">👑</div><h1>SHIVAM KING WINGO PANEL</h1><p>RESULT HISTORY & STATISTICS</p><span class="pill">DEMO VERSION</span></section>
+<section id="login" class="card"><h2>Panel Login</h2><label for="role">Login type</label><select id="role"><option>User</option><option>Admin (Demo)</option></select><input id="username" placeholder="Enter any username" maxlength="24"><button onclick="login()">ENTER PANEL</button><p class="small">यह केवल लोकल डेमो है। इसमें कोई असली अकाउंट या सर्वर कनेक्शन नहीं है।</p></section>
+<section id="app" class="hidden">
+<div class="card"><div class="row"><div><span class="small">WELCOME</span><h2 id="welcome">Dashboard</h2></div><div><button onclick="logout()">LOG OUT</button></div></div>
+<div class="notice">यह पैनल केवल पहले से आए नतीजों का रिकॉर्ड और आँकड़े दिखाता है। यह भविष्य के नंबर, जीत या मुनाफे की भविष्यवाणी नहीं करता।</div></div>
+<div class="card"><h2>Result Statistics</h2><div class="stats"><div class="stat"><b id="total">0</b><span class="small">Total records</span></div><div class="stat"><b id="big">0</b><span class="small">Big</span></div><div class="stat"><b id="small">0</b><span class="small">Small</span></div></div><div class="stats" style="margin-top:8px"><div class="stat"><b id="red">0</b><span class="small">Red</span></div><div class="stat"><b id="green">0</b><span class="small">Green</span></div><div class="stat"><b id="violet">0</b><span class="small">Violet</span></div></div></div>
+<div class="card" id="entry"><h2>Admin: Add Past Result</h2><div class="row"><div><label>Period / Round ID</label><input id="period" placeholder="e.g. 20261213001"></div><div><label>Number (0–9)</label><select id="number"><option value="">Choose number</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></div></div><button onclick="addResult()">SAVE RESULT</button><p class="small">केवल सार्वजनिक/अधिकृत रूप से उपलब्ध पुराने नतीजे दर्ज करें।</p></div>
+<div class="card"><div class="row"><h2>Result History</h2><button onclick="clearResults()" id="clear">CLEAR HISTORY</button></div><div style="overflow-x:auto"><table><thead><tr><th>Round ID</th><th>Number</th><th>Big/Small</th><th>Colour</th></tr></thead><tbody id="history"><tr><td colspan="4" class="small">अभी कोई रिकॉर्ड नहीं है।</td></tr></tbody></table></div></div>
+</section></main>
+<script>
+let results=[];
+function login(){let name=document.getElementById('username').value.trim();if(!name){alert('Username डालें');return}
+document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');
+document.getElementById('welcome').textContent=name+' — '+document.getElementById('role').value;
+let admin=document.getElementById('role').value==='Admin (Demo)';document.getElementById('entry').classList.toggle('hidden',!admin);document.getElementById('clear').classList.toggle('hidden',!admin);render();}
+function logout(){document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden')}
+function classify(n){n=Number(n);return n>=5?'Big':'Small'}
+function colour(n){n=Number(n);if(n===0||n===5)return 'Violet';return n%2===0?'Red':'Green'}
+function addResult(){let p=document.getElementById('period').value.trim(),n=document.getElementById('number').value;if(!p||n===''){alert('Round ID और number भरें');return}if(results.some(r=>r.p===p)){alert('यह Round ID पहले से मौजूद है');return}results.unshift({p,n});document.getElementById('period').value='';document.getElementById('number').value='';render()}
+function clearResults(){if(confirm('सभी डेमो रिकॉर्ड हटाएँ?')){results=[];render()}}
+function render(){let count=k=>results.filter(r=>k(r)).length;document.getElementById('total').textContent=results.length;document.getElementById('big').textContent=count(r=>classify(r.n)==='Big');document.getElementById('small').textContent=count(r=>classify(r.n)==='Small');document.getElementById('red').textContent=count(r=>colour(r.n)==='Red');document.getElementById('green').textContent=count(r=>colour(r.n)==='Green');document.getElementById('violet').textContent=count(r=>colour(r.n)==='Violet');let body=document.getElementById('history');body.innerHTML='';if(!results.length){body.innerHTML='<tr><td colspan="4" class="small">अभी कोई रिकॉर्ड नहीं है।</td></tr>';return}results.forEach(r=>{let tr=document.createElement('tr');[r.p,r.n,classify(r.n),colour(r.n)].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)})}
+</script></body></html>
